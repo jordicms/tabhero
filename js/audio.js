@@ -126,6 +126,24 @@ export class AudioEngine {
     });
   }
 
+  // Notas sueltas de un arpegio.
+  pick(time, chord, strings, strong) {
+    if (!this.guitarOn || !this.ctx) return;
+    strings.forEach(s => {
+      const f = chord.frets[s];
+      if (f < 0) return;
+      this.chokeString(s, time);
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.pluckBuffer(STRING_MIDI[s] + f, strong);
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(strong ? 0.9 : 0.6, time);
+      src.connect(g).connect(this.guitarBus);
+      src.start(time);
+      src.stop(time + 3.2);
+      this.ringing[s] = { src, g, t: time };
+    });
+  }
+
   chokeString(s, t) {
     const r = this.ringing[s];
     if (!r || r.t >= t) return;

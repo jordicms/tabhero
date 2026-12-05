@@ -170,15 +170,18 @@ export class Highway {
     for (let b = firstBeat; b <= lastBeat; b++) {
       const z = zOf(b);
       const y = this.yAt(z), s = this.scaleAt(z);
-      const isBar = ((b % 4) + 4) % 4 === 0;
+      const m = st.meter || 4;
+      const inBar = ((b % m) + m) % m;
+      const isBar = inBar === 0;
+      const isGroup = !isBar && m >= 6 && inBar % 3 === 0;
       const fade = Math.min(1, (1 - z) * 4);
-      g.strokeStyle = isBar ? `rgba(255,255,255,${0.42 * fade})` : `rgba(255,255,255,${0.13 * fade})`;
+      g.strokeStyle = isBar ? `rgba(255,255,255,${0.42 * fade})` : `rgba(255,255,255,${(isGroup ? 0.26 : m >= 6 ? 0.08 : 0.13) * fade})`;
       g.lineWidth = isBar ? 2.2 * s : 1 * s;
       g.beginPath(); g.moveTo(this.xAt(-1.08, z), y); g.lineTo(this.xAt(1.08, z), y); g.stroke();
       if (b >= 0 && z > -0.05) {
         g.fillStyle = `rgba(200,210,235,${(isBar ? 0.85 : 0.5) * fade})`;
         g.font = `${isBar ? 700 : 500} ${Math.round(13 + 7 * s)}px Inter, system-ui, sans-serif`;
-        g.fillText(String((((b % 4) + 4) % 4) + 1), this.xAt(1.08, z) + (16 + 14 * s), y + 5 * s);
+        g.fillText(String(inBar + 1), this.xAt(1.08, z) + (16 + 14 * s), y + 5 * s);
       }
     }
     g.textAlign = 'left';
@@ -198,20 +201,35 @@ export class Highway {
       g.lineWidth = 4 * s;
       g.beginPath(); g.moveTo(this.xAt(-1.08, z), y); g.lineTo(this.xAt(1.08, z), y); g.stroke();
       g.shadowBlur = 0;
+      // cartel de sección
+      if (sg.sectionStart) {
+        const bs = Math.round(11 + 9 * s);
+        g.font = `800 ${bs}px Inter, system-ui, sans-serif`;
+        const label = sg.sectionStart.toUpperCase();
+        const tw = g.measureText(label).width;
+        const by = y - (this.w < 560 ? 40 : 30) * s - 10;
+        g.fillStyle = 'rgba(255,255,255,0.92)';
+        roundRect(g, this.cx - tw / 2 - 10 * s - 4, by - bs, tw + 20 * s + 8, bs * 1.5, bs * 0.75);
+        g.fill();
+        g.fillStyle = '#0a0c16';
+        g.textAlign = 'center';
+        g.fillText(label, this.cx, by + bs * 0.12);
+        g.textAlign = 'left';
+      }
       // nombre
       const fs = Math.round(this.w < 560 ? 12 + 14 * s : 16 + 26 * s);
       g.font = `800 ${fs}px Inter, system-ui, sans-serif`;
       g.fillStyle = `hsla(${sg.hue}, 95%, 72%, 1)`;
       const xl = this.xAt(-1.08, z) - 12 * s;
-      if (xl - g.measureText(sg.name).width < 6) {
+      if (xl - g.measureText(sg.display).width < 6) {
         // Sin sitio a la izquierda (móvil): el nombre va encima de la compuerta.
         g.textAlign = 'left';
         g.shadowColor = 'rgba(0,0,0,0.9)'; g.shadowBlur = 8;
-        g.fillText(sg.name, this.xAt(-1.0, z), y - 16 * s - 4);
+        g.fillText(sg.display, this.xAt(-1.0, z), y - 16 * s - 4);
         g.shadowBlur = 0;
       } else {
         g.textAlign = 'right';
-        g.fillText(sg.name, xl, y + fs * 0.35);
+        g.fillText(sg.display, xl, y + fs * 0.35);
       }
       g.textAlign = 'center';
       // gemas
@@ -271,7 +289,32 @@ export class Highway {
         continue;
       }
 
-      const strong = ev.ch === 'D' || ev.ch === 'U';
+      if (ev.kind === 'pick') {
+        // notas de arpegio: una gema por cuerda con su traste, como en una tablatura
+        for (const i of ev.strings) {
+          const x = this.xAt(this.laneU(i, st.lefty), z);
+          const f = ev.chord.frets[i];
+          const fin = ev.chord.fingers[i];
+          const c = judged ? judged.color : (f > 0 ? (FINGER_COLORS[fin] || '#cfd6ea') : '#e9edf8');
+          const r = 12 * s + 4;
+          g.shadowColor = c; g.shadowBlur = 12 * s;
+          g.fillStyle = f > 0 ? c : '#0d1020';
+          g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+          g.shadowBlur = 0;
+          g.lineWidth = 2.5 * s + 1;
+          g.strokeStyle = c;
+          g.stroke();
+          g.fillStyle = f > 0 ? '#fff' : '#e9edf8';
+          g.font = `800 ${Math.round(r * 1.15)}px Inter, system-ui, sans-serif`;
+          g.textAlign = 'center';
+          g.fillText(String(f), x, y + r * 0.4);
+          g.textAlign = 'left';
+        }
+        g.globalAlpha = 1;
+        continue;
+      }
+
+      const strong = ev.strong;
       const col = judged ? judged.color : (ev.dir === 'down' ? DOWN : UP);
       const xs = ev.strings.map(i => this.xAt(this.laneU(i, st.lefty), z));
       const xa = Math.min(...xs), xb = Math.max(...xs);
@@ -338,7 +381,8 @@ export class Highway {
         const ev = st.eventAt(k);
         if (ev && ev.ch !== '-') {
           const j = st.hits.get(k);
-          this.strike(ev.strings, ev.dir, ev.ch === 'D' || ev.ch === 'U', st.lefty, j && j.color);
+          const pc = ev.kind === 'pick' ? (FINGER_COLORS[ev.chord.fingers[ev.strings[0]]] || '#e9edf8') : null;
+          this.strike(ev.strings, ev.dir, ev.strong, st.lefty, (j && j.color) || pc);
         }
       }
     }
@@ -377,7 +421,7 @@ export class Highway {
 
     // Cuenta atrás
     if (st.playing && st.countBeat < 0) {
-      const n = Math.floor(st.countBeat) + 5;
+      const n = Math.floor(st.countBeat) + (st.meter || 4) + 1;
       const frac = st.countBeat - Math.floor(st.countBeat);
       const sc = 1 + (1 - frac) * 0.5;
       g.globalAlpha = 0.25 + 0.75 * (1 - frac);

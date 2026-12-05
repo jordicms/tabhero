@@ -47,6 +47,10 @@
         <div class="timing" aria-hidden="true"><span class="lbl">pronto</span><div class="timing-bar"><i id="timingMark"></i></div><span class="lbl">tarde</span></div>
       </div>
       <div class="mic-meter" id="micMeter" hidden><i></i></div>
+      <div class="song-opts">
+        <select id="versionSel" class="pill" aria-label="Versión" hidden></select>
+        <select id="sectionSel" class="pill" aria-label="Sección" hidden></select>
+      </div>
 
       <div class="start-overlay" id="startOverlay">
         <button class="big-play" id="bigPlay">
@@ -79,20 +83,20 @@
         </div>
         <div class="chord-title"><h3 id="nextName">Cmaj7</h3><span id="nextLabel">Do mayor séptima</span></div>
         <div class="diagram small" id="nextDiagram"></div>
-        <div class="then" id="thenLine">Después: <b id="thenName">G6</b></div>
+        <div class="then" id="thenLine">Después: <b id="thenName">G6</b> <span class="next-sec" id="nextSection"></span></div>
       </div>
 
       <div class="card pattern-card">
         <div class="card-head">
           <span class="tag" id="patternTag">Rasgueo · Estrofa</span>
-          <span class="legend"><i class="dn">↓</i> baja <i class="up">↑</i> sube <i class="gh">·</i> sin tocar</span>
+          <span class="legend" id="patternLegend"></span>
         </div>
         <div class="cells" id="patternCells"></div>
         <p class="desc" id="patternDesc"></p>
       </div>
 
       <div class="card prog-card">
-        <div class="card-head"><span class="tag">Progresión</span><span class="tag-sub" id="progMeta"></span></div>
+        <div class="card-head"><span class="tag" id="progTag">Progresión</span><span class="tag-sub" id="progMeta"></span></div>
         <div class="prog" id="progression"></div>
         <p class="tip" id="tip"></p>
       </div>
@@ -135,6 +139,8 @@
     <button class="icon-btn" value="close" aria-label="Cerrar">✕</button>
   </form>
   <div class="sheet-body">
+    <input type="search" id="songSearch" class="search" placeholder="Buscar canción o artista" autocomplete="off">
+    <div class="lib-filters" id="libFilters"></div>
     <div class="song-list" id="songList"></div>
     <details class="custom-form" id="customDetails">
       <summary>＋ Crear mi propia progresión</summary>
@@ -145,6 +151,7 @@
           <input name="prog" required placeholder="G:4 D:4 Am:8 C:4" autocomplete="off" spellcheck="false">
           <small id="chordAvail"></small>
         </label>
+        <label>Compás<select name="meter" id="customMeter"><option value="4">4/4</option><option value="3">3/4</option><option value="6">6/8</option><option value="12">12/8</option></select></label>
         <label>Rasgueo<select name="pattern" id="customPattern"></select></label>
         <p class="form-error" id="customError"></p>
         <button type="submit" class="primary">Guardar y tocar</button>
@@ -211,6 +218,8 @@
       <li><b>Las compuertas de colores</b> anuncian el próximo acorde: cada carril muestra el traste y el color del dedo (<i class="f1">1 índice</i> <i class="f2">2 medio</i> <i class="f3">3 anular</i> <i class="f4">4 meñique</i>), ○ al aire y × no tocar.</li>
       <li><b>Las barras con flecha</b> son los rasgueos: <span class="dn">azul ↓ hacia abajo</span>, <span class="up">verde ↑ hacia arriba</span>. Las grandes son golpes fuertes; las finas, suaves. La barra cubre las cuerdas que conviene tocar.</li>
       <li><b>Los chevrones tenues</b> son huecos: no golpees, pero sigue moviendo la mano.</li>
+      <li><b>En los arpegios</b> aparecen gemas sueltas en cada carril con el número de traste, como en una tablatura: toca solo esa cuerda. <b>B</b> es el bajo del acorde.</li>
+      <li><b>Versiones y secciones</b>: arriba de la autopista puedes elegir la versión (original o principiante) y practicar una sola sección (estrofa, estribillo…) o la canción completa. «Por sección» usa el rasgueo sugerido para cada parte.</li>
       <li><b>A la derecha (o arriba en el móvil)</b> tienes el acorde actual, el siguiente con una cuenta atrás y, en el último tiempo, anillos discontinuos que te dicen adónde mover cada dedo.</li>
       <li><b>Para puntuar</b>: rasga la autopista con el dedo hacia abajo y hacia arriba, usa <kbd>↓</kbd>/<kbd>↑</kbd>, o activa el micrófono y toca tu guitarra de verdad (mejor con auriculares).</li>
       <li><b>Auto-tempo</b>: empieza lento; cada pocas vueltas sube unos BPM hasta llegar al original.</li>

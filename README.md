@@ -20,8 +20,28 @@ Los acordes cambian solos, ves el siguiente antes de que llegue y la guitarra gu
 
 ## Canciones incluidas
 
-Zombie (sonoridad original con Em · Cmaj7 · G6 · D6/9/F♯, y versión simplificada), Knockin' on Heaven's Door, Stand by Me, Three Little Birds, Sweet Home Alabama, Love Me Do y Achy Breaky Heart.
-Las versiones son simplificadas para practicar y los rasgueos son aproximaciones, no transcripciones exactas.
+27 canciones de cinco niveles, muchas con **versión original y versión para principiantes** (sin cejillas, con capo o con acordes abiertos) y divididas en **secciones** (intro, estrofa, estribillo, puente…) que se pueden practicar sueltas o en la canción completa.
+
+Entre otras: Wonderwall, She, Boulevard of Broken Dreams, Losing My Religion, Corazón de mimbre, Ya no existe la vida, La vereda de la puerta de atrás, While My Guitar Gently Weeps, Yesterday, Angie, Sweet Child O' Mine, Nothing Else Matters (6/8, arpegio), The Unforgiven II, Fade to Black, Mar adentro, La chispa adecuada, Pequeña gran revolución, Canon Rock, Recuerdos de la Alhambra (ejercicio de trémolo en 3/4) y Zombie.
+
+Las progresiones se han contrastado con varias fuentes, pero son versiones de práctica: los rasgueos son aproximaciones y las partes en las que las fuentes no coinciden están marcadas «por confirmar».
+
+### Formato de una canción (`js/songs.js`)
+
+```js
+{
+  id: 'wonderwall', title: 'Wonderwall', artist: 'Oasis', level: 2, bpm: 87, meter: 4, capo: 2,
+  versions: [{
+    id: 'original', name: 'Original', patterns: ['wonderwall', 'pop'],
+    sections: [
+      { id: 'estrofa', name: 'Estrofa', prog: 'Em7:2 G*:2 Dsus4:2 A7sus4:2', pattern: 'pop' },
+    ],
+    form: ['estrofa', 'estrofa'],
+  }],
+}
+```
+
+Los patrones (`js/patterns.js`) admiten rasgueo (`D d U u -`) y arpegio (`B` bajo, `b` bajo alterno, `1`–`6` cuerda, `P` bajo + 1ª), en 3/4, 4/4, 6/8 y 12/8. Los acordes están en `js/chords.js`; las cejillas y los acordes por encima del 4º traste se dibujan solos.
 
 ## Ejecutar en local
 
@@ -56,11 +76,14 @@ A partir de ahí cada push a `main` se publica solo en `https://jordicms.github.
 ```
 index.html          interfaz
 css/styles.css      estilos (escritorio, móvil vertical y horizontal)
-js/data.js          acordes, patrones de rasgueo y canciones
+js/chords.js        biblioteca de acordes
+js/patterns.js      patrones de rasgueo y arpegio
+js/songs.js         canciones, versiones y secciones
+js/data.js          utilidades comunes
 js/audio.js         guitarra sintetizada, metrónomo y detector de rasgueos por micrófono
 js/highway.js       autopista en canvas
 js/diagram.js       diagramas de acordes en SVG
 js/app.js           reloj, programación del audio, puntuación y panel
 ```
 
-Para añadir una canción, agrega una entrada a `SONGS` en `js/data.js` (y el acorde a `CHORDS` si no existe).
+Para añadir una canción, agrega una entrada a `SONGS` en `js/songs.js` (y el acorde a `js/chords.js` si no existe).
