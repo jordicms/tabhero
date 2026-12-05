@@ -20,6 +20,11 @@
       <svg viewBox="0 0 32 32" class="logo" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f80ff"/><stop offset="1" stop-color="#35d07f"/></linearGradient></defs><path d="M16 2 L28 9 V23 L16 30 L4 23 V9 Z" fill="url(#lg)"/><path d="M11 10 v12 M16 8 v16 M21 10 v12" stroke="#0a0c16" stroke-width="2.4" stroke-linecap="round"/></svg>
       <span>Tab<b>Hero</b></span>
     </div>
+    <nav class="views-nav" aria-label="Secciones">
+      <button data-view="tocar" class="on"><svg viewBox="0 0 24 24" class="ico"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg><span>Tocar</span></button>
+      <button data-view="cancion"><svg viewBox="0 0 24 24" class="ico"><rect x="5" y="3" width="14" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Canción</span></button>
+      <button data-view="aprender"><svg viewBox="0 0 24 24" class="ico"><path d="M2.5 9L12 4.5 21.5 9 12 13.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M6.5 11v4.5c1.5 1.6 3.4 2.4 5.5 2.4s4-.8 5.5-2.4V11M21.5 9v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Aprender</span></button>
+    </nav>
     <button id="songBtn" class="song-btn" aria-haspopup="dialog">
       <span class="song-meta"><span id="songTitle" class="song-title">Zombie</span><span id="songSub" class="song-sub">The Cranberries</span></span>
       <svg viewBox="0 0 24 24" class="ico"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
@@ -57,6 +62,7 @@
           <svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>
           <span>Tocar</span>
         </button>
+        <button class="back-btn" id="backBtn" hidden></button>
         <p class="hint" id="startHint">Toca con tu guitarra siguiendo las flechas. Puedes puntuar rasgando la pantalla, con <kbd>↓</kbd> <kbd>↑</kbd> o con el micrófono.</p>
       </div>
       <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -101,6 +107,18 @@
         <p class="tip" id="tip"></p>
       </div>
     </aside>
+  </main>
+
+
+  <main class="page" id="songView" hidden>
+    <div class="page-inner" id="songSheet"></div>
+  </main>
+
+  <main class="page" id="learnView" hidden>
+    <div class="page-inner learn">
+      <nav class="learn-nav" id="learnNav" aria-label="Temas"></nav>
+      <div class="learn-body" id="learnBody"></div>
+    </div>
   </main>
 
   <footer class="controls">

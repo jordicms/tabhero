@@ -1,6 +1,6 @@
 // Service worker: funciona sin conexión; red primero para recibir siempre la última versión.
-const CACHE = 'tabhero-v2';
-const ASSETS = ['./', 'index.html', 'css/styles.css', 'js/app.js', 'js/data.js', 'js/audio.js', 'js/highway.js', 'js/diagram.js', 'js/chords.js', 'js/patterns.js', 'js/songs.js', 'icon.svg', 'manifest.webmanifest'];
+const CACHE = 'tabhero-v3';
+const ASSETS = ['./', 'index.html', 'css/styles.css', 'js/app.js', 'js/data.js', 'js/audio.js', 'js/highway.js', 'js/diagram.js', 'js/chords.js', 'js/patterns.js', 'js/songs.js', 'js/views.js', 'js/tips.js', 'icon.svg', 'manifest.webmanifest'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));

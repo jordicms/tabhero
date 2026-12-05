@@ -18,6 +18,24 @@ Los acordes cambian solos, ves el siguiente antes de que llegue y la guitarra gu
 - **Crea tus progresiones**: `G:4 D:4 Am:8 C:4`.
 - Funciona en móvil (vertical y horizontal), mantiene la pantalla encendida mientras tocas y se puede instalar como app (PWA, también sin conexión).
 
+## Tres vistas
+
+- **Tocar**: la autopista con los acordes y rasgueos al ritmo.
+- **Canción**: hoja de estudio de la canción elegida:
+  - todos los acordes que necesitas, con diagrama, consejo y botón para oírlos;
+  - tu progreso: marca los acordes que ya sabes;
+  - los cambios de acorde ordenados por dificultad (qué dedos se quedan fijos y cuáles se mueven), con un botón para practicar cada cambio en bucle;
+  - la estructura en compases y los rasgueos;
+  - un plan para aprenderla. Se puede imprimir.
+- **Aprender**: escuela general:
+  - primeros pasos y cómo leer diagramas;
+  - postura y manos, con ilustraciones y problemas frecuentes;
+  - biblioteca de acordes por grupos;
+  - constructor de ejercicios de cambios de acorde;
+  - ritmo y patrones para practicar;
+  - afinador por micrófono con notas de referencia;
+  - una rutina de práctica y las canciones que ya puedes tocar con los acordes que sabes.
+
 ## Canciones incluidas
 
 27 canciones de cinco niveles, muchas con **versión original y versión para principiantes** (sin cejillas, con capo o con acordes abiertos) y divididas en **secciones** (intro, estrofa, estribillo, puente…) que se pueden practicar sueltas o en la canción completa.
@@ -83,7 +101,9 @@ js/data.js          utilidades comunes
 js/audio.js         guitarra sintetizada, metrónomo y detector de rasgueos por micrófono
 js/highway.js       autopista en canvas
 js/diagram.js       diagramas de acordes en SVG
-js/app.js           reloj, programación del audio, puntuación y panel
+js/app.js           reloj, programación del audio, puntuación, panel y navegación
+js/views.js         vistas «Canción» y «Aprender», afinador
+js/tips.js          consejos por acorde y grupos de la biblioteca
 ```
 
 Para añadir una canción, agrega una entrada a `SONGS` en `js/songs.js` (y el acorde a `js/chords.js` si no existe).

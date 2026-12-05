@@ -3,6 +3,7 @@ import { patternGrid, stepsPerChar, isPick, isStrum } from './patterns.js';
 import { AudioEngine, MicDetector } from './audio.js';
 import { Highway } from './highway.js';
 import { chordSVG, tabString } from './diagram.js';
+import { initViews } from './views.js';
 
 const $ = id => document.getElementById(id);
 const LS = 'tabhero.v1.';
@@ -69,7 +70,7 @@ function setVersion(v, { section, patternId, quiet } = {}) {
   const capo = v.capo ?? S.song.capo;
   const meta = [S.song.artist, v.name !== 'Versión' ? v.name : '', capo ? `cejilla ${capo}º` : '', v.tuning ?? S.song.tuning].filter(Boolean);
   $('songSub').textContent = meta.join(' · ');
-  $('bpmOrig').textContent = `original ${S.song.bpm}${S.song.beatNote ? ' (' + S.song.beatNote + ')' : ''}`;
+  $('bpmOrig').textContent = S.song.drill ? `objetivo ${S.song.bpm}` : `original ${S.song.bpm}${S.song.beatNote ? ' (' + S.song.beatNote + ')' : ''}`;
   $('tip').textContent = [v.desc, S.song.tip, S.song.note].filter(Boolean).join(' ');
   buildSelectors();
   buildPatternSeg();
@@ -99,7 +100,7 @@ function setPattern(id, announce = true) {
 }
 
 function remember() {
-  if (!S.song) return;
+  if (!S.song || S.song.drill) return;
   save('last', { id: S.song.id, version: S.version.id, section: S.section, pattern: S.patternId, bpm: S.bpm });
   updateUrl();
 }
@@ -369,6 +370,9 @@ function stop(reset = false) {
   document.body.classList.remove('playing');
   $('startOverlay').classList.remove('hidden');
   $('bigPlay').querySelector('span').textContent = S.pausedBeat > 0 ? 'Continuar' : 'Tocar';
+  const back = $('backBtn');
+  back.hidden = !(S.song && S.song.drill && S.returnSong);
+  if (!back.hidden) back.textContent = `← Volver a ${S.returnSong.title}`;
   $('playBtn').setAttribute('aria-label', 'Tocar');
   releaseWakeLock();
   if (wasScoring) saveBest();
@@ -636,6 +640,7 @@ function audioTimeOf(e) {
 })();
 
 document.addEventListener('keydown', e => {
+  if (currentView !== 'tocar') return;
   if (e.target.closest('input, select, textarea') || document.querySelector('dialog[open]:not(#calibDlg)')) return;
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.key;
@@ -732,7 +737,7 @@ function renderLibrary() {
       <div class="a">${esc(song.artist)}${song.style ? ' · ' + esc(song.style) : ''}</div>
       <div class="chips">${chords.slice(0, 10).map(c => `<span>${esc(c)}</span>`).join('')}${chords.length > 10 ? `<span>+${chords.length - 10}</span>` : ''}</div>
       ${song.versions.length > 1 ? `<div class="vers">${song.versions.map(v => `<button type="button" class="ver" data-v="${esc(v.id)}">${esc(v.name)}</button>`).join('')}</div>` : ''}`;
-    const pick = versionId => { setSong(song, { versionId }); $('libraryDlg').close(); };
+    const pick = versionId => { setSong(song, { versionId }); $('libraryDlg').close(); if (currentView !== 'tocar') views.render(currentView); };
     item.onclick = e => {
       if (e.target.classList.contains('del')) {
         customSongs = customSongs.filter(s => s.id !== song.id);
@@ -897,7 +902,7 @@ function toast(msg) {
 }
 
 function updateUrl() {
-  if (!S.song || S.song.custom) return;
+  if (!S.song || S.song.custom || S.song.drill) return;
   try {
     const u = new URL(location.href);
     u.search = '';
@@ -919,6 +924,53 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && S.p
 
 new ResizeObserver(() => highway.resize()).observe($('highwayWrap'));
 
+// ---------- Ejercicios (cambios de acorde y ritmo) ----------
+function startDrill({ chords, beats = 4, pattern, bpm = 60, meter = 4, title, target }) {
+  if (!S.song.drill) S.returnSong = S.song;
+  const pats = [...new Set([pattern, 'basico', 'blancas', 'estrofa', 'pop', 'arpegio', 'vals', 'vals2', 'arpegio3', 'seis8', 'arpegio68', 'doce8'])]
+    .filter(id => id && PATTERNS[id] && PATTERNS[id].meter === meter);
+  const song = normalizeSong({
+    id: 'drill', drill: true, artist: 'Ejercicio', level: 1, meter,
+    title: title || `Cambio ${chords.map(displayName).join(' → ')}`,
+    bpm: target || Math.max(bpm + 40, 100), practiceBpm: bpm,
+    versions: [{ id: 'v', name: 'Versión', patterns: pats, defaultPattern: pats[0], sections: [{ id: 'prog', name: 'Ejercicio', prog: chords.map(c => [c, beats]) }] }],
+  });
+  setSong(song, { patternId: pats[0], bpm });
+  navigate('tocar');
+  toast('Ejercicio en bucle: activa Auto-tempo para ir subiendo');
+}
+$('backBtn').onclick = () => {
+  const s = S.returnSong;
+  S.returnSong = null;
+  if (s) { setSong(s); navigate('cancion'); }
+};
+
+// ---------- Navegación entre vistas ----------
+let currentView = 'tocar';
+const VIEWS = ['tocar', 'cancion', 'aprender'];
+const views = initViews({
+  S, engine, toast, allSongs, startDrill,
+  setSong: (song, o) => setSong(song, o),
+  setVersion: v => setVersion(v),
+  setSection: id => setSection(id),
+  setPattern: id => setPattern(id),
+  navigate: v => navigate(v),
+});
+function navigate(view, fromHash = false) {
+  if (!VIEWS.includes(view)) view = 'tocar';
+  if (view !== 'tocar' && S.playing) stop();
+  currentView = view;
+  document.body.dataset.view = view;
+  $('songView').hidden = view !== 'cancion';
+  $('learnView').hidden = view !== 'aprender';
+  document.querySelectorAll('.views-nav button').forEach(b => b.classList.toggle('on', b.dataset.view === view));
+  views.render(view);
+  if (view !== 'tocar') document.querySelector(view === 'cancion' ? '#songView' : '#learnView').scrollTo({ top: 0 });
+  if (!fromHash) { try { history.replaceState(null, '', location.pathname + location.search + (view === 'tocar' ? '' : '#' + view)); } catch { /* iframe */ } }
+}
+document.querySelector('.views-nav').onclick = e => { const b = e.target.closest('[data-view]'); if (b) navigate(b.dataset.view); };
+window.addEventListener('hashchange', () => navigate(location.hash.slice(1) || 'tocar', true));
+
 // ---------- Inicio ----------
 (function init() {
   const q = new URLSearchParams(location.search);
@@ -929,6 +981,7 @@ new ResizeObserver(() => highway.resize()).observe($('highwayWrap'));
     ? { versionId: q.get('version'), section: q.get('seccion'), patternId: q.get('ritmo'), bpm: +q.get('bpm') || null }
     : last && last.id === song.id ? { versionId: last.version, section: last.section, patternId: last.pattern, bpm: last.bpm } : {};
   setSong(song, src);
+  navigate(location.hash.slice(1) || 'tocar', true);
   requestAnimationFrame(frame);
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('sw.js').catch(() => {});
