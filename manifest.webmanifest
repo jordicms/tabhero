@@ -1,0 +1,15 @@
+{
+  "name": "TabHero · Acordes y rasgueos al ritmo",
+  "short_name": "TabHero",
+  "description": "Practica acordes y rasgueos de guitarra al ritmo, estilo Guitar Hero.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0a0c16",
+  "theme_color": "#0a0c16",
+  "lang": "es",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

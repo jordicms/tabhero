@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#0a0c16">
+  <meta name="description" content="TabHero: practica acordes y rasgueos de guitarra al ritmo, estilo Guitar Hero.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>TabHero · Acordes y rasgueos al ritmo</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand" aria-label="TabHero">
+      <svg viewBox="0 0 32 32" class="logo" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f80ff"/><stop offset="1" stop-color="#35d07f"/></linearGradient></defs><path d="M16 2 L28 9 V23 L16 30 L4 23 V9 Z" fill="url(#lg)"/><path d="M11 10 v12 M16 8 v16 M21 10 v12" stroke="#0a0c16" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <span>Tab<b>Hero</b></span>
+    </div>
+    <button id="songBtn" class="song-btn" aria-haspopup="dialog">
+      <span class="song-meta"><span id="songTitle" class="song-title">Zombie</span><span id="songSub" class="song-sub">The Cranberries</span></span>
+      <svg viewBox="0 0 24 24" class="ico"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="top-actions">
+      <button id="helpBtn" class="icon-btn" title="Cómo se juega" aria-label="Ayuda"><svg viewBox="0 0 24 24" class="ico"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.5 9.3a2.6 2.6 0 1 1 3.7 2.4c-.8.4-1.2.9-1.2 1.8v.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17" r="1.1" fill="currentColor"/></svg></button>
+      <button id="settingsBtn" class="icon-btn" title="Ajustes" aria-label="Ajustes"><svg viewBox="0 0 24 24" class="ico"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="7" r="2.3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="17" r="2.3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
+      <button id="fsBtn" class="icon-btn" title="Pantalla completa" aria-label="Pantalla completa"><svg viewBox="0 0 24 24" class="ico"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <section class="highway-wrap" id="highwayWrap">
+      <canvas id="highway" aria-label="Autopista de rasgueos"></canvas>
+
+      <div class="hud-left">
+        <div class="beat-dots" id="beatDots"><i></i><i></i><i></i><i></i></div>
+        <div class="loop-count" id="loopCount">Vuelta 1</div>
+      </div>
+      <div class="hud-right" id="hud" hidden>
+        <div class="score" id="score">0</div>
+        <div class="combo" id="combo"><b>0</b> racha</div>
+        <div class="mult" id="mult">×1</div>
+        <div class="acc" id="acc">—</div>
+        <div class="timing" aria-hidden="true"><span class="lbl">pronto</span><div class="timing-bar"><i id="timingMark"></i></div><span class="lbl">tarde</span></div>
+      </div>
+      <div class="mic-meter" id="micMeter" hidden><i></i></div>
+
+      <div class="start-overlay" id="startOverlay">
+        <button class="big-play" id="bigPlay">
+          <svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>
+          <span>Tocar</span>
+        </button>
+        <p class="hint" id="startHint">Toca con tu guitarra siguiendo las flechas. Puedes puntuar rasgando la pantalla, con <kbd>↓</kbd> <kbd>↑</kbd> o con el micrófono.</p>
+      </div>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </section>
+
+    <aside class="panel">
+      <div class="card chord-card now" id="nowCard">
+        <div class="card-head">
+          <span class="tag">Ahora</span>
+          <span class="tabcode" id="nowTab">022000</span>
+        </div>
+        <div class="chord-title"><h2 id="nowName">Em</h2><span id="nowLabel">Mi menor</span></div>
+        <div class="diagram" id="nowDiagram"></div>
+        <div class="beat-track" id="nowBeats"></div>
+      </div>
+
+      <div class="card chord-card next" id="nextCard">
+        <div class="card-head">
+          <span class="tag">Siguiente</span>
+          <div class="ring" id="nextRing">
+            <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" class="ring-bg"/><circle cx="20" cy="20" r="17" class="ring-fg" id="ringFg"/></svg>
+            <b id="ringNum">4</b>
+          </div>
+        </div>
+        <div class="chord-title"><h3 id="nextName">Cmaj7</h3><span id="nextLabel">Do mayor séptima</span></div>
+        <div class="diagram small" id="nextDiagram"></div>
+        <div class="then" id="thenLine">Después: <b id="thenName">G6</b></div>
+      </div>
+
+      <div class="card pattern-card">
+        <div class="card-head">
+          <span class="tag" id="patternTag">Rasgueo · Estrofa</span>
+          <span class="legend"><i class="dn">↓</i> baja <i class="up">↑</i> sube <i class="gh">·</i> sin tocar</span>
+        </div>
+        <div class="cells" id="patternCells"></div>
+        <p class="desc" id="patternDesc"></p>
+      </div>
+
+      <div class="card prog-card">
+        <div class="card-head"><span class="tag">Progresión</span><span class="tag-sub" id="progMeta"></span></div>
+        <div class="prog" id="progression"></div>
+        <p class="tip" id="tip"></p>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="controls">
+    <div class="transport">
+      <button id="restartBtn" class="icon-btn" title="Desde el principio (R)" aria-label="Desde el principio"><svg viewBox="0 0 24 24" class="ico"><path d="M6 5v14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M19 5.5v13L9 12z" fill="currentColor"/></svg></button>
+      <button id="playBtn" class="play-btn" title="Tocar / Pausa (Espacio)" aria-label="Tocar">
+        <svg viewBox="0 0 24 24" class="i-play"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>
+        <svg viewBox="0 0 24 24" class="i-pause"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg>
+      </button>
+    </div>
+
+    <div class="tempo">
+      <button id="tempoDown" class="icon-btn small" aria-label="Más lento">−</button>
+      <div class="tempo-main">
+        <div class="tempo-read"><output id="bpmOut">50</output><span>BPM</span><small id="bpmOrig">original 82</small></div>
+        <input type="range" id="tempo" min="30" max="160" step="1" value="50" aria-label="Tempo">
+      </div>
+      <button id="tempoUp" class="icon-btn small" aria-label="Más rápido">+</button>
+    </div>
+
+    <div class="seg" id="patternSeg" role="tablist" aria-label="Rasgueo"></div>
+
+    <div class="toggles">
+      <button class="tgl on" id="tglClick" title="Metrónomo (M)" aria-pressed="true"><svg viewBox="0 0 24 24" class="ico"><path d="M9 3h6l4 18H5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 16l5-9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Metrónomo</span></button>
+      <button class="tgl on" id="tglGuitar" title="Guitarra guía (G)" aria-pressed="true"><svg viewBox="0 0 24 24" class="ico"><path d="M14.5 9.5l5-5M18 3l3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M13.5 10.5c-1.6-1.6-4.2-1.4-5.5.2-.6.7-.7 1.6-1.6 2.1-1.4.8-3.2 1-3.2 3.3 0 2.6 2.7 5.2 5.2 5.2 2.3 0 2.5-1.8 3.3-3.2.5-.9 1.4-1 2.1-1.6 1.6-1.3 1.8-3.9.2-5.5z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="14" r="1.4" fill="currentColor"/></svg><span>Guitarra</span></button>
+      <button class="tgl" id="tglMic" title="Puntuar con el micrófono" aria-pressed="false"><svg viewBox="0 0 24 24" class="ico"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Micro</span></button>
+      <button class="tgl" id="tglRamp" title="Subir el tempo automáticamente" aria-pressed="false"><svg viewBox="0 0 24 24" class="ico"><path d="M4 18l6-6 4 4 6-8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 8h5v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Auto-tempo</span></button>
+    </div>
+  </footer>
+</div>
+
+<!-- Biblioteca de canciones -->
+<dialog id="libraryDlg" class="sheet">
+  <form method="dialog" class="sheet-head">
+    <h2>Canciones</h2>
+    <button class="icon-btn" value="close" aria-label="Cerrar">✕</button>
+  </form>
+  <div class="sheet-body">
+    <div class="song-list" id="songList"></div>
+    <details class="custom-form" id="customDetails">
+      <summary>＋ Crear mi propia progresión</summary>
+      <form id="customForm" class="form-grid">
+        <label>Título<input name="title" required maxlength="60" placeholder="Mi canción"></label>
+        <label>Tempo original (BPM)<input name="bpm" type="number" min="30" max="220" value="90" required></label>
+        <label class="wide">Acordes y tiempos
+          <input name="prog" required placeholder="G:4 D:4 Am:8 C:4" autocomplete="off" spellcheck="false">
+          <small id="chordAvail"></small>
+        </label>
+        <label>Rasgueo<select name="pattern" id="customPattern"></select></label>
+        <p class="form-error" id="customError"></p>
+        <button type="submit" class="primary">Guardar y tocar</button>
+      </form>
+    </details>
+  </div>
+</dialog>
+
+<!-- Ajustes -->
+<dialog id="settingsDlg" class="sheet">
+  <form method="dialog" class="sheet-head">
+    <h2>Ajustes</h2>
+    <button class="icon-btn" value="close" aria-label="Cerrar">✕</button>
+  </form>
+  <div class="sheet-body settings">
+    <section>
+      <h3>Vista</h3>
+      <label class="row">Tiempos visibles en la autopista <span><input type="range" id="setLook" min="3" max="12" step="1"><output id="setLookOut"></output></span></label>
+      <label class="row">Guía del siguiente acorde en el diagrama <input type="checkbox" id="setGuide"></label>
+      <label class="row">Modo zurdo (cuerdas en espejo) <input type="checkbox" id="setLefty"></label>
+      <label class="row">Vibrar en cada cambio de acorde (Android) <input type="checkbox" id="setHaptic"></label>
+    </section>
+    <section>
+      <h3>Sonido</h3>
+      <label class="row">Cuenta atrás de un compás <input type="checkbox" id="setCountIn"></label>
+      <label class="row">Volumen general <input type="range" id="setVol" min="0" max="1" step="0.05"></label>
+    </section>
+    <section>
+      <h3>Auto-tempo</h3>
+      <p class="muted">Sube el tempo poco a poco hasta llegar al original, como en un entrenamiento.</p>
+      <label class="row">Subir cada <span><input type="number" id="setRampEvery" min="1" max="20"> vueltas</span></label>
+      <label class="row">Cuánto sube <span><input type="number" id="setRampStep" min="1" max="20"> BPM</span></label>
+    </section>
+    <section>
+      <h3>Sincronización</h3>
+      <p class="muted">Si tus golpes salen siempre «pronto» o «tarde», calibra. Hazlo con el mismo método con el que vas a jugar (pantalla/teclado o micrófono).</p>
+      <label class="row">Ajuste pantalla/teclado <span><input type="range" id="setTapOff" min="-200" max="300" step="5"><output id="setTapOffOut"></output></span></label>
+      <label class="row">Ajuste micrófono <span><input type="range" id="setMicOff" min="-200" max="300" step="5"><output id="setMicOffOut"></output></span></label>
+      <label class="row">Sensibilidad del micrófono <input type="range" id="setMicSens" min="0.4" max="3" step="0.1"></label>
+      <button class="primary" id="calibrateBtn" type="button">Calibrar ahora</button>
+      <p class="muted" id="calibStatus"></p>
+    </section>
+    <section>
+      <h3>Atajos de teclado</h3>
+      <ul class="keys">
+        <li><kbd>Espacio</kbd> tocar / pausa</li>
+        <li><kbd>↓</kbd> o <kbd>J</kbd> rasgueo abajo · <kbd>↑</kbd> o <kbd>K</kbd> arriba</li>
+        <li><kbd>−</kbd> <kbd>+</kbd> tempo · <kbd>1</kbd>–<kbd>4</kbd> rasgueo</li>
+        <li><kbd>M</kbd> metrónomo · <kbd>G</kbd> guitarra · <kbd>R</kbd> reiniciar</li>
+      </ul>
+    </section>
+  </div>
+</dialog>
+
+<!-- Ayuda -->
+<dialog id="helpDlg" class="sheet">
+  <form method="dialog" class="sheet-head">
+    <h2>Cómo funciona</h2>
+    <button class="icon-btn" value="close" aria-label="Cerrar">✕</button>
+  </form>
+  <div class="sheet-body help">
+    <ol>
+      <li><b>La autopista son tus seis cuerdas.</b> La de la izquierda es la 6ª (Mi grave) y la de la derecha la 1ª (Mi aguda), igual que las ves al mirar hacia abajo con la guitarra.</li>
+      <li><b>Las compuertas de colores</b> anuncian el próximo acorde: cada carril muestra el traste y el color del dedo (<i class="f1">1 índice</i> <i class="f2">2 medio</i> <i class="f3">3 anular</i> <i class="f4">4 meñique</i>), ○ al aire y × no tocar.</li>
+      <li><b>Las barras con flecha</b> son los rasgueos: <span class="dn">azul ↓ hacia abajo</span>, <span class="up">verde ↑ hacia arriba</span>. Las grandes son golpes fuertes; las finas, suaves. La barra cubre las cuerdas que conviene tocar.</li>
+      <li><b>Los chevrones tenues</b> son huecos: no golpees, pero sigue moviendo la mano.</li>
+      <li><b>A la derecha (o arriba en el móvil)</b> tienes el acorde actual, el siguiente con una cuenta atrás y, en el último tiempo, anillos discontinuos que te dicen adónde mover cada dedo.</li>
+      <li><b>Para puntuar</b>: rasga la autopista con el dedo hacia abajo y hacia arriba, usa <kbd>↓</kbd>/<kbd>↑</kbd>, o activa el micrófono y toca tu guitarra de verdad (mejor con auriculares).</li>
+      <li><b>Auto-tempo</b>: empieza lento; cada pocas vueltas sube unos BPM hasta llegar al original.</li>
+    </ol>
+    <p class="muted">Las versiones son simplificadas para practicar y los patrones de rasgueo son aproximaciones, no transcripciones exactas de las grabaciones.</p>
+  </div>
+</dialog>
+
+<!-- Calibración -->
+<dialog id="calibDlg" class="sheet small">
+  <div class="sheet-body calib">
+    <h2>Calibración</h2>
+    <p id="calibText">Vas a oír 8 clics. Golpea a la vez que cada uno (toca la pantalla, pulsa una tecla o rasga la guitarra si el micro está activo).</p>
+    <div class="calib-dots" id="calibDots"></div>
+    <div class="calib-actions">
+      <button class="primary" id="calibStart" type="button">Empezar</button>
+      <button id="calibClose" type="button">Cerrar</button>
+    </div>
+  </div>
+</dialog>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
