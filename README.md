@@ -35,8 +35,9 @@ Abre <http://localhost:8000>. (El micrófono solo funciona en `localhost` o con 
 
 ## Publicar en GitHub Pages
 
-El flujo `.github/workflows/pages.yml` publica la web en cada push a `main`.
-Solo hay que activarlo una vez: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+Es una web estática: GitHub Pages la sirve directamente desde la rama `main`, sin compilar nada.
+Solo hay que activarlo una vez: **Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `main` / `(root)` → Save**.
+A partir de ahí cada push a `main` se publica solo en `https://jordicms.github.io/tabhero/`.
 
 ## Atajos de teclado
 
