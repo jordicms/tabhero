@@ -775,11 +775,13 @@ function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<'
 
 function updateUrl() {
   if (!S.song || S.song.custom) return;
-  const u = new URL(location.href);
-  u.searchParams.set('cancion', S.song.id);
-  u.searchParams.set('ritmo', S.patternId);
-  u.searchParams.set('bpm', S.bpm);
-  history.replaceState(null, '', u);
+  try {
+    const u = new URL(location.href);
+    u.searchParams.set('cancion', S.song.id);
+    u.searchParams.set('ritmo', S.patternId);
+    u.searchParams.set('bpm', S.bpm);
+    history.replaceState(null, '', u);
+  } catch { /* entorno sin historial (iframe aislado) */ }
 }
 
 let wakeLock = null;
