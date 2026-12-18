@@ -12,10 +12,18 @@ const PENDIENTE = 'Partes marcadas «por confirmar»: las fuentes no coinciden; 
 export const SONGS = [
   {
     id: 'zombie', title: 'Zombie', artist: 'The Cranberries', level: 2, bpm: 82, practiceBpm: 50, meter: 4,
-    tip: 'Cmaj7 y G6 son la misma forma desplazada una cuerda: mueve los dos dedos juntos hacia la 6ª.',
     versions: [
       {
-        id: 'original', name: 'Sonoridad original', desc: 'Em · Cmaj7 · G6 · D6/9/F♯ con solo dos dedos.',
+        id: 'profe', name: 'Del profe', desc: 'Em · G · D/F♯: el bajo baja Sol → Fa♯ → Mi y vuelve a empezar.',
+        patterns: ['basico', 'estrofa', 'estribillo', 'avanzado'], defaultPattern: 'basico',
+        sections: [
+          { id: 'estrofa', name: 'Estrofa', prog: 'Em:4 G:4 D/F#:4', pattern: 'estrofa' },
+          { id: 'estribillo', name: 'Estribillo', prog: 'Em:4 G:4 D/F#:4', pattern: 'estribillo' },
+        ],
+        form: ['estrofa', 'estrofa', 'estribillo', 'estribillo'],
+      },
+      {
+        id: 'original', name: 'Sonoridad original', desc: 'Em · Cmaj7 · G6 · D6/9/F♯ con solo dos dedos. Cmaj7 y G6 son la misma forma desplazada una cuerda: mueve los dos dedos juntos hacia la 6ª.',
         patterns: ['basico', 'estrofa', 'estribillo', 'avanzado'], defaultPattern: 'estrofa',
         sections: [
           { id: 'estrofa', name: 'Estrofa', prog: 'Em:4 Cmaj7:4 G6:4 D6/9/F#:4', pattern: 'estrofa' },

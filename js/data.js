@@ -8,7 +8,7 @@ export { CHORDS, PATTERNS, displayName };
 
 export const STRING_NAMES = ['Mi', 'La', 'Re', 'Sol', 'Si', 'Mi'];
 export const STRING_MIDI = [40, 45, 50, 55, 59, 64];
-export const FINGER_COLORS = { 1: '#3b6cf6', 2: '#3fae5a', 3: '#f2913d', 4: '#e2508f' };
+export const FINGER_COLORS = { 1: '#3b6cf6', 2: '#3fae5a', 3: '#f2913d', 4: '#e2508f', 5: '#8a93ad' };
 export const CHORD_HUES = [205, 145, 32, 320, 265, 50, 175, 0, 100, 235];
 
 export const LEVELS = { 1: 'Muy fácil', 2: 'Fácil', 3: 'Intermedio', 4: 'Avanzado', 5: 'Experto' };

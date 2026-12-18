@@ -1,7 +1,7 @@
 // Biblioteca de acordes. Formato: nombre: [nombre en español, trastes, dedos]
 // Trastes y dedos van de la 6ª cuerda (Mi grave) a la 1ª (Mi aguda). x = no tocar.
 // Si hay trastes de dos cifras, se separan por comas: '10,12,12,11,10,10'.
-// Cuando el dedo 1 pisa varias cuerdas en el mismo traste se dibuja como cejilla.
+// Cuando el dedo 1 pisa varias cuerdas en el mismo traste se dibuja como cejilla. T = pulgar.
 
 const RAW = {
   // Mayores abiertos
@@ -43,7 +43,7 @@ const RAW = {
   'D6/9/F#':['Re sexta y novena con bajo en Fa♯', '200200', '100200'],
   // Con bajo
   'Am/G':   ['La menor con bajo en Sol', '3x2210', '402310'],
-  'D/F#':   ['Re con bajo en Fa♯', '2x0232', '100243'],
+  'D/F#':   ['Re con bajo en Fa♯', '2x0232', 'T00132'],
   'G/B':    ['Sol con bajo en Si', 'x20033', '010034'],
   'C/G':    ['Do con bajo en Sol', '332010', '342010'],
   'C/B':    ['Do con bajo en Si', 'x22010', '023010'],
@@ -103,7 +103,7 @@ for (const [name, [label, frets, fingers]] of Object.entries(RAW)) {
   CHORDS[name] = {
     label,
     frets: f,
-    fingers: fingers.split('').map((c, i) => (f[i] > 0 ? parseInt(c, 10) || 0 : 0)),
+    fingers: fingers.split('').map((c, i) => (f[i] > 0 ? (c === 'T' ? 5 : parseInt(c, 10) || 0) : 0)),
   };
 }
 

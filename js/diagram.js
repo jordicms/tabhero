@@ -17,7 +17,10 @@ export function barreOf(chord) {
   if (ones.length < 2) return null;
   const fret = chord.frets[ones[0]];
   if (!ones.every(s => chord.frets[s] === fret)) return null;
-  return { fret, from: Math.min(...ones), to: Math.max(...ones) };
+  const from = Math.min(...ones), to = Math.max(...ones);
+  // Solo es cejilla si todas las cuerdas intermedias están pisadas en ese traste o más arriba.
+  for (let s = from; s <= to; s++) if (chord.frets[s] < fret) return null;
+  return { fret, from, to };
 }
 
 export function chordSVG(chord, opts = {}) {
@@ -61,7 +64,7 @@ export function chordSVG(chord, opts = {}) {
       if (!visible(f) || chord.frets[s] === f) continue;
       const c = FINGER_COLORS[ghost.fingers[s]] || '#fff';
       svg += `<circle cx="${fretCx(f)}" cy="${rowY(s)}" r="15" class="cd-ghost" stroke="${c}"/>`;
-      svg += `<text x="${fretCx(f)}" y="${rowY(s) + 5}" class="cd-ghost-num" fill="${c}">${ghost.fingers[s] || ''}</text>`;
+      svg += `<text x="${fretCx(f)}" y="${rowY(s) + 5}" class="cd-ghost-num" fill="${c}">${ghost.fingers[s] === 5 ? 'P' : ghost.fingers[s] || ''}</text>`;
     }
   }
   const barre = barreOf(chord);
@@ -78,7 +81,7 @@ export function chordSVG(chord, opts = {}) {
     const c = FINGER_COLORS[fin] || '#ddd';
     const keep = ghost && ghost.frets[s] === f && ghost.fingers[s] === fin;
     svg += `<circle cx="${fretCx(f)}" cy="${rowY(s)}" r="15" fill="${c}" class="cd-dot${keep ? ' keep' : ''}"/>`;
-    svg += `<text x="${fretCx(f)}" y="${rowY(s) + 6}" class="cd-dot-num">${fin || ''}</text>`;
+    svg += `<text x="${fretCx(f)}" y="${rowY(s) + 6}" class="cd-dot-num">${fin === 5 ? 'P' : fin || ''}</text>`;
   }
   svg += '</svg>';
   return svg;

@@ -30,7 +30,7 @@ export const CHORD_TIPS = {
   'A7sus4': 'Dos dedos en el 2º traste y los dedos 3 y 4 fijos en el 3º: típico de Wonderwall.',
   'Cadd9': 'C con los dedos 3 y 4 en el 3er traste de la 2ª y la 1ª. Encaja con G de cuatro dedos.',
   'Am/G': 'Am con el bajo Sol en la 6ª: parte de una línea de bajo descendente.',
-  'D/F#': 'D con el bajo en la 6ª cuerda, traste 2 (con el pulgar o el índice).',
+  'D/F#': 'Un D normal más el bajo Fa♯: el pulgar (P) por encima del mástil pisa el 2º traste de la 6ª. La 5ª no suena: apágala rozándola con la yema del pulgar. Si el pulgar no llega, usa el índice en la 6ª y reparte el D entre medio, anular y meñique.',
   'G/B': 'Sol con el bajo Si: puente natural entre C y G o Am.',
   'C/B': 'C moviendo el dedo de la 5ª al 2º traste: nota de paso hacia Am.',
   'F': 'Cejilla completa: índice plano en el 1er traste y forma de E con los demás dedos. Practica primero F de 4 cuerdas o Fmaj7.',

@@ -93,19 +93,21 @@ function transitions(v) {
     .sort((x, y) => y.info.score - x.info.score || y.count - x.count);
 }
 
+const fname = l => l.map(d => (d === 5 ? 'el pulgar' : `el dedo ${d}`)).join(' y ');
+const cap = x => x[0].toUpperCase() + x.slice(1);
 function changeAdvice(t) {
   const i = t.info;
   const parts = [];
   if (i.sameShape) parts.push('Es la misma forma desplazada: mueve todos los dedos juntos, sin levantarlos del todo.');
-  if (i.anchors.length) parts.push(`Deja apoyado el dedo ${i.anchors.join(' y ')}: no se mueve.`);
-  if (i.slides.length) parts.push(`El dedo ${i.slides.join(' y ')} se desliza por la misma cuerda.`);
+  if (i.anchors.length) parts.push(`Deja apoyado ${fname(i.anchors)}: no se mueve.`);
+  if (i.slides.length) parts.push(`${cap(fname(i.slides))} se desliza por la misma cuerda.`);
   if (i.barre) parts.push('El destino tiene cejilla: prepara el índice plano antes de llegar.');
   if (!parts.length && i.moves.length >= 3) parts.push('Cambian todos los dedos: colócalos a la vez, como un bloque, en vez de uno a uno.');
   if (!parts.length) parts.push('Cambio sencillo: anticípalo en el último golpe del acorde anterior.');
   return parts.join(' ');
 }
 
-const fingerDots = list => list.map(d => `<i class="fd" style="background:${FINGER_COLORS[d]}">${d}</i>`).join('');
+const fingerDots = list => list.map(d => `<i class="fd" style="background:${FINGER_COLORS[d]}">${d === 5 ? 'P' : d}</i>`).join('');
 
 // Divide una progresión en compases para dibujarla como partitura de acordes.
 function toBars(prog, meter) {
@@ -335,7 +337,7 @@ export function initViews(api) {
       <div class="howto">
         <article><h3>1 · Lee el diagrama</h3>
           <div class="ccard-diagram">${chordSVG({ ...CHORDS.Em, name: 'Em' })}</div>
-          <p>Las líneas horizontales son las cuerdas (arriba la 1ª, la más fina) y las verticales los trastes. Los círculos de color son los dedos: <i class="fd" style="background:${FINGER_COLORS[1]}">1</i> índice, <i class="fd" style="background:${FINGER_COLORS[2]}">2</i> medio, <i class="fd" style="background:${FINGER_COLORS[3]}">3</i> anular, <i class="fd" style="background:${FINGER_COLORS[4]}">4</i> meñique. ○ cuerda al aire, × no se toca.</p></article>
+          <p>Las líneas horizontales son las cuerdas (arriba la 1ª, la más fina) y las verticales los trastes. Los círculos de color son los dedos: <i class="fd" style="background:${FINGER_COLORS[1]}">1</i> índice, <i class="fd" style="background:${FINGER_COLORS[2]}">2</i> medio, <i class="fd" style="background:${FINGER_COLORS[3]}">3</i> anular, <i class="fd" style="background:${FINGER_COLORS[4]}">4</i> meñique, <i class="fd" style="background:${FINGER_COLORS[5]}">P</i> pulgar. ○ cuerda al aire, × no se toca.</p></article>
         <article><h3>2 · Lee la autopista</h3>
           <p>Cada carril es una cuerda: la 6ª (grave) a la izquierda y la 1ª (aguda) a la derecha, como la ves al mirar hacia abajo con la guitarra.</p>
           <ul><li><b>Franja de color con números</b>: llega un acorde nuevo; cada número es el traste de esa cuerda.</li>
